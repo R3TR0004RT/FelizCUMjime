@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Cumpleaños, Jimena! ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond, Caveat y Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        night: {
+                            950: '#07060d',
+                            900: '#0e0b1a',
+                            850: '#141026',
+                            800: '#1c1636',
+                        },
+                        neon: {
+                            pink: '#f472b6',
+                            rose: '#fb7185',
+                            violet: '#a78bfa',
+                            purple: '#7c3aed',
+                            lavender: '#ddd6fe',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        hand: ['"Caveat"', 'cursive'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-soft': '0 0 35px rgba(167, 139, 250, 0.25), 0 0 18px rgba(244, 114, 182, 0.2)',
+                        'vinyl-glow': '0 15px 45px rgba(0, 0, 0, 0.85), 0 0 30px rgba(167, 139, 250, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Fondo nocturno estrellado con nebulosa violeta y rosa suave */
+        body {
+            background:
+                radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 80% 78%, rgba(244, 114, 182, 0.16) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 0%, #1a1333 0%, #090712 65%, #05040a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* Tarjeta translúcida oscura con brillo sutil */
+        .lofi-glass {
+            background: linear-gradient(155deg, rgba(22, 17, 42, 0.84) 0%, rgba(11, 9, 22, 0.94) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(221, 214, 254, 0.18);
+            box-shadow:
+                0 25px 60px -15px rgba(0, 0, 0, 0.9),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+                0 0 32px rgba(167, 139, 250, 0.14);
+        }
+
+        /* Surcos realistas del disco de vinilo decorativo */
+        .vinyl-grooves {
+            background:
+                radial-gradient(circle, transparent 28%, rgba(255, 255, 255, 0.04) 29%, transparent 30%),
+                radial-gradient(circle, transparent 38%, rgba(255, 255, 255, 0.04) 39%, transparent 40%),
+                radial-gradient(circle, transparent 48%, rgba(255, 255, 255, 0.04) 49%, transparent 50%),
+                radial-gradient(circle, transparent 58%, rgba(255, 255, 255, 0.04) 59%, transparent 60%),
+                conic-gradient(from 45deg, #111116 0deg, #232033 45deg, #0d0c12 95deg, #272238 140deg, #111116 210deg, #221e30 270deg, #111116 360deg);
+        }
+
+        /* Rotación continua suave del vinilo */
+        @keyframes spinVinyl {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .vinyl-spinning {
+            animation: spinVinyl 11s linear infinite;
+        }
+
+        /* Transición suave al abrir la carta */
+        @keyframes fadeUpCard {
+            0% {
+                opacity: 0;
+                transform: translateY(26px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .reveal-card {
+            animation: fadeUpCard 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #07060d;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(167, 139, 250, 0.35);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 relative selection:bg-neon-pink selection:text-night-950">
+
+    <!-- Lienzo de fondo: cielo nocturno estrellado, estrellas fugaces y partículas de luz -->
+    <canvas id="night-sky-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+    <!-- Lienzo superior: destellos y estrellas al pedir un deseo / abrir carta -->
+    <canvas id="wishes-canvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+
+    <!-- Barra Superior Minimalista -->
+    <header class="relative z-30 max-w-3xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 bg-night-900/75 backdrop-blur-md border border-neon-violet/25 px-3.5 py-1.5 rounded-full">
+            <span class="text-neon-pink text-xs">✦</span>
+            <span class="text-xs font-medium text-neon-lavender tracking-wider">Para mi mejor amiga · Jimena</span>
+        </div>
+
+        <div class="flex items-center gap-2 bg-night-900/75 backdrop-blur-md border border-neon-pink/25 px-3.5 py-1.5 rounded-full">
+            <span class="text-xs font-medium text-neon-lavender tracking-wider">Hoy es tu día ✨</span>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="relative z-20 flex flex-col items-center justify-center min-h-[calc(100vh-74px)] px-4 py-6 sm:py-10">
+
+        <!-- =========================================================
+             VISTA 1: PORTADA CON DISCO DE VINILO DECORATIVO
+             ========================================================= -->
+        <section id="vinyl-stage" class="w-full max-w-md mx-auto flex flex-col items-center text-center transition-all duration-700">
+            
+            <!-- Disco de Vinilo Interactivo -->
+            <div onclick="openLetter()" class="relative w-56 h-56 sm:w-64 sm:h-64 mb-7 cursor-pointer group select-none flex items-center justify-center" title="Toca el vinilo para abrir tu carta">
+                <!-- Halo neón detrás del vinilo -->
+                <div class="absolute inset-2 rounded-full bg-gradient-to-tr from-neon-purple/35 via-neon-pink/25 to-neon-violet/35 blur-xl group-hover:blur-2xl transition-all duration-500"></div>
+
+                <!-- Disco giratorio -->
+                <div id="vinyl-disc" class="vinyl-grooves vinyl-spinning relative w-full h-full rounded-full shadow-vinyl-glow border border-white/15 flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.03]">
+                    <!-- Reflejo de luz diagonal sobre el acetato -->
+                    <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-transparent via-white/[0.07] to-transparent pointer-events-none"></div>
+
+                    <!-- Etiqueta central del vinilo -->
+                    <div class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-[#2a1b47] via-[#1c1330] to-[#3b1836] border-2 border-neon-pink/60 shadow-inner flex flex-col items-center justify-center p-2 text-center">
+                        <!-- Motivo minimalista de luna creciente -->
+                        <svg class="w-4 h-4 text-neon-pink mb-1 opacity-95" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+
+                        <span class="font-hand text-base sm:text-lg text-white font-bold leading-none">
+                            Jimena
+                        </span>
+                        <span class="text-[9px] sm:text-[10px] text-neon-lavender/90 tracking-widest uppercase mt-0.5">
+                            Feliz Cumpleaños
+                        </span>
+
+                        <!-- Orificio central del vinilo -->
+                        <div class="w-3 h-3 rounded-full bg-night-950 border border-neon-violet/50 mt-1.5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Título y Subtítulo de Portada -->
+            <div class="space-y-2.5 mb-8 px-2">
+                <p class="text-xs uppercase tracking-[0.24em] text-neon-pink font-semibold">
+                    Para mi mejor amiga · Jimena
+                </p>
+                <h1 class="font-serif italic font-semibold text-4xl sm:text-5xl text-white tracking-tight drop-shadow-[0_2px_16px_rgba(167,139,250,0.45)]">
+                    ¡Feliz Cumpleaños, Jimena!
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base max-w-sm mx-auto leading-relaxed">
+                    Toca el vinilo para abrir tu carta
+                </p>
+            </div>
+
+            <!-- Botón Principal para Abrir la Carta -->
+            <button onclick="openLetter()" class="w-full sm:w-auto bg-gradient-to-r from-neon-purple via-neon-violet to-neon-pink hover:brightness-110 text-white font-semibold text-sm sm:text-base px-8 py-3.5 rounded-full shadow-neon-soft transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2.5 cursor-pointer">
+                <span>Abrir tu carta</span>
+                <span>✨</span>
+            </button>
+        </section>
+
+
+        <!-- =========================================================
+             VISTA 2: CARTA EMOTIVA Y DIVERTIDA PARA JIMENA
+             ========================================================= -->
+        <article id="letter-stage" class="hidden w-full max-w-xl mx-auto">
+            
+            <div class="lofi-glass relative rounded-3xl p-6 sm:p-10 md:p-11 overflow-hidden">
+                <!-- Destellos de luz ambiental dentro de la tarjeta -->
+                <div class="absolute -top-20 -right-20 w-48 h-48 rounded-full bg-neon-pink/15 blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-20 -left-20 w-48 h-48 rounded-full bg-neon-purple/20 blur-3xl pointer-events-none"></div>
+
+                <!-- Encabezado de la Carta -->
+                <header class="text-center mb-8 relative z-10">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-neon-violet/30 text-neon-lavender text-xs mb-4">
+                        <span class="text-neon-pink">🌙</span>
+                        <span>Para mi mejor amiga · Jimena</span>
+                    </div>
+
+                    <h2 class="font-serif italic font-bold text-4xl sm:text-5xl text-white leading-tight">
+                        ¡Feliz Cumpleaños, Jimena!
+                    </h2>
+
+                    <div class="flex items-center justify-center gap-3 mt-3">
+                        <span class="h-[1px] w-12 bg-gradient-to-r from-transparent to-neon-violet/60"></span>
+                        <span class="text-neon-pink text-xs">✦ 🌙 ✦</span>
+                        <span class="h-[1px] w-12 bg-gradient-to-l from-transparent to-neon-pink/60"></span>
+                    </div>
+                </header>
+
+                <!-- Saludo Manuscrito -->
+                <p class="font-hand text-3xl sm:text-4xl text-neon-pink font-semibold mb-5 relative z-10">
+                    Querida Jimena,
+                </p>
+
+                <!-- Mensaje Emotivo + Cierre en Broma con Attack on Titan -->
+                <div class="space-y-5 text-slate-200 text-[15px] sm:text-base leading-[1.85] text-justify sm:text-left relative z-10">
+                    <p>
+                        Hoy que celebras un año más de vida, quería tomarme un momento para escribirte algo sincero y recordarte <span class="text-white font-semibold">lo increíblemente especial que eres en mi vida</span>. Tenerte como mi mejor amiga es una de las cosas más bonitas y valiosas que me han pasado.
+                    </p>
+
+                    <p>
+                        Gracias de corazón por todo el apoyo incondicional que me has dado en cada etapa. Has estado ahí para celebrar mis alegrías, pero sobre todo has estado en esos momentos difíciles en los que más necesitaba a alguien que me escuchara, me entendiera y me ayudara a seguir adelante sin juzgarme.
+                    </p>
+
+                    <p>
+                        Deseo con toda el alma que en este nuevo año seas inmensamente feliz, que cumplas cada meta que guardas en el corazón y que la vida te devuelva multiplicado todo el cariño y la buena vibra que siempre transmites.
+                    </p>
+
+                    <!-- Cierre en broma con referencia a Attack on Titan -->
+                    <blockquote class="my-6 p-5 rounded-2xl bg-gradient-to-r from-neon-purple/20 via-night-850/90 to-neon-pink/15 border-l-4 border-neon-pink shadow-inner">
+                        <p class="font-serif italic text-lg sm:text-xl text-neon-lavender leading-relaxed">
+                            "Y bueno, ya poniéndonos serios… mentira, sigue así de pendeja porque todavía te toca aguantarme muchos años más. Así que ya sabes, como dirían en Attack on Titan: <span class="text-white font-semibold not-italic">¡consagra tu corazón!</span>... pero hoy conságralo a comerte todo el pastel y pasarlo brutal."
+                        </p>
+                    </blockquote>
+                </div>
+
+                <!-- Despedida y Firma -->
+                <footer class="mt-9 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 relative z-10">
+                    <div>
+                        <p class="text-xs uppercase tracking-widest text-slate-400">
+                            Con todo mi cariño,
+                        </p>
+                        <p class="font-hand text-3xl sm:text-4xl text-white font-bold mt-1">
+                            Tu mejor amigo 💜
+                        </p>
+                    </div>
+
+                    <div class="inline-flex items-center gap-2 self-start sm:self-auto bg-white/[0.05] border border-neon-pink/30 px-4 py-2 rounded-full text-xs text-neon-lavender">
+                        <span>🎂</span>
+                        <span>¡A celebrar en grande!</span>
+                    </div>
+                </footer>
+            </div>
+
+            <!-- Botones Interactivos Inferiores -->
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button onclick="makeAWish()" class="bg-gradient-to-r from-neon-purple via-neon-violet to-neon-pink hover:brightness-110 text-white font-semibold text-xs sm:text-sm px-6 py-3.5 rounded-full shadow-neon-soft transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 cursor-pointer">
+                    <span>Pedir un deseo ✨</span>
+                </button>
+
+                <button onclick="backToVinyl()" class="bg-night-900/85 hover:bg-night-800 text-slate-300 border border-white/15 font-medium text-xs sm:text-sm px-5 py-3.5 rounded-full transition-all active:scale-95 flex items-center gap-2 cursor-pointer">
+                    <span>💿</span>
+                    <span>Volver al vinilo</span>
+                </button>
+            </div>
+        </article>
+    </main>
+
+    <!-- Notificación sutil (Toast) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-night-900/95 text-neon-lavender border border-neon-pink/40 px-5 py-2.5 rounded-full shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2 whitespace-nowrap">
+        <span id="toast-icon">✨</span>
+        <span id="toast-msg">¡Feliz Cumpleaños, Jimena!</span>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. CIELO NOCTURNO ESTRELLADO Y ESTRELLAS FUGACES (CANVAS DE FONDO)
+           ===================================================================== */
+        const skyCanvas = document.getElementById('night-sky-canvas');
+        const skyCtx = skyCanvas.getContext('2d');
+        const wishesCanvas = document.getElementById('wishes-canvas');
+        const wishesCtx = wishesCanvas.getContext('2d');
+
+        let stars = [];
+        let floatingOrbs = [];
+        let shootingStars = [];
+        let wishParticles = [];
+        let wishAnimating = false;
+
+        function resizeCanvases() {
+            skyCanvas.width = window.innerWidth;
+            skyCanvas.height = window.innerHeight;
+            wishesCanvas.width = window.innerWidth;
+            wishesCanvas.height = window.innerHeight;
+        }
+
+        function initSkyElements() {
+            const starCount = Math.min(90, Math.floor(window.innerWidth / 14));
+            stars = [];
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * skyCanvas.width,
+                    y: Math.random() * skyCanvas.height,
+                    r: Math.random() * 1.6 + 0.4,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.03 + 0.01
+                });
+            }
+
+            const orbCount = Math.min(22, Math.floor(window.innerWidth / 45));
+            floatingOrbs = [];
+            for (let i = 0; i < orbCount; i++) {
+                floatingOrbs.push({
+                    x: Math.random() * skyCanvas.width,
+                    y: Math.random() * skyCanvas.height,
+                    r: Math.random() * 2.5 + 1,
+                    vy: -(Math.random() * 0.35 + 0.12),
+                    vx: (Math.random() - 0.5) * 0.25,
+                    isPink: Math.random() > 0.5,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        function spawnShootingStar() {
+            if (Math.random() < 0.008 && shootingStars.length < 2) {
+                shootingStars.push({
+                    x: Math.random() * skyCanvas.width * 0.8,
+                    y: Math.random() * skyCanvas.height * 0.35,
+                    vx: Math.random() * 7 + 6,
+                    vy: Math.random() * 3.5 + 2.5,
+                    length: Math.random() * 70 + 45,
+                    alpha: 1
+                });
+            }
+        }
+
+        function animateNightSky() {
+            skyCtx.clearRect(0, 0, skyCanvas.width, skyCanvas.height);
+
+            // Estrellas titilantes
+            for (let s of stars) {
+                s.phase += s.speed;
+                const alpha = 0.25 + Math.sin(s.phase) * 0.35;
+                skyCtx.beginPath();
+                skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                skyCtx.fillStyle = `rgba(241, 245, 249, ${Math.max(0.08, alpha)})`;
+                skyCtx.fill();
+            }
+
+            // Orbes neón flotantes
+            for (let o of floatingOrbs) {
+                o.phase += 0.025;
+                o.y += o.vy;
+                o.x += o.vx + Math.sin(o.phase) * 0.2;
+
+                if (o.y < -10) {
+                    o.y = skyCanvas.height + 10;
+                    o.x = Math.random() * skyCanvas.width;
+                }
+
+                const alpha = 0.2 + Math.sin(o.phase) * 0.22;
+                skyCtx.beginPath();
+                skyCtx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+                skyCtx.fillStyle = o.isPink
+                    ? `rgba(244, 114, 182, ${Math.max(0.06, alpha)})`
+                    : `rgba(167, 139, 250, ${Math.max(0.06, alpha)})`;
+                skyCtx.fill();
+            }
+
+            // Estrellas fugaces
+            spawnShootingStar();
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const st = shootingStars[i];
+                st.x += st.vx;
+                st.y += st.vy;
+                st.alpha -= 0.02;
+
+                if (st.alpha <= 0) {
+                    shootingStars.splice(i, 1);
+                    continue;
+                }
+
+                const grad = skyCtx.createLinearGradient(st.x, st.y, st.x - st.length, st.y - st.length * 0.45);
+                grad.addColorStop(0, `rgba(255, 255, 255, ${st.alpha})`);
+                grad.addColorStop(1, 'rgba(244, 114, 182, 0)');
+
+                skyCtx.beginPath();
+                skyCtx.moveTo(st.x, st.y);
+                skyCtx.lineTo(st.x - st.length, st.y - st.length * 0.45);
+                skyCtx.strokeStyle = grad;
+                skyCtx.lineWidth = 1.6;
+                skyCtx.stroke();
+            }
+
+            requestAnimationFrame(animateNightSky);
+        }
+
+        /* =====================================================================
+           2. DESTELLOS Y ESTRELLAS AL ABRIR CARTA / PEDIR UN DESEO
+           ===================================================================== */
+        function launchWishSparkles() {
+            const colors = ['#f472b6', '#a78bfa', '#ddd6fe', '#ffffff', '#fb7185'];
+            const originX = wishesCanvas.width / 2;
+            const originY = wishesCanvas.height * 0.44;
+
+            for (let i = 0; i < 85; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 6.5 + 2;
+                wishParticles.push({
+                    x: originX + (Math.random() - 0.5) * 90,
+                    y: originY + (Math.random() - 0.5) * 50,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    size: Math.random() * 5 + 2.5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    alpha: 1,
+                    decay: Math.random() * 0.015 + 0.01,
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 8
+                });
+            }
+
+            if (!wishAnimating) {
+                wishAnimating = true;
+                animateWishes();
+            }
+        }
+
+        function animateWishes() {
+            wishesCtx.clearRect(0, 0, wishesCanvas.width, wishesCanvas.height);
+
+            for (let i = wishParticles.length - 1; i >= 0; i--) {
+                const p = wishParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.1;
+                p.vx *= 0.985;
+                p.rotation += p.rotSpeed;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    wishParticles.splice(i, 1);
+                    continue;
+                }
+
+                wishesCtx.save();
+                wishesCtx.translate(p.x, p.y);
+                wishesCtx.rotate((p.rotation * Math.PI) / 180);
+                wishesCtx.globalAlpha = p.alpha;
+                wishesCtx.fillStyle = p.color;
+
+                wishesCtx.beginPath();
+                for (let s = 0; s < 8; s++) {
+                    const r = s % 2 === 0 ? p.size * 1.4 : p.size * 0.45;
+                    const a = (s * Math.PI) / 4;
+                    if (s === 0) wishesCtx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                    else wishesCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                }
+                wishesCtx.closePath();
+                wishesCtx.fill();
+                wishesCtx.restore();
+            }
+
+            if (wishParticles.length > 0) {
+                requestAnimationFrame(animateWishes);
+            } else {
+                wishAnimating = false;
+            }
+        }
+
+        /* =====================================================================
+           3. NAVEGACIÓN ENTRE VINILO Y CARTA + NOTIFICACIONES
+           ===================================================================== */
+        function showToast(icon, msg) {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toast-icon');
+            const toastMsg = document.getElementById('toast-msg');
+            if (!toast) return;
+
+            toastIcon.innerText = icon;
+            toastMsg.innerText = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2600);
+        }
+
+        function openLetter() {
+            const vinylStage = document.getElementById('vinyl-stage');
+            const letterStage = document.getElementById('letter-stage');
+
+            launchWishSparkles();
+            showToast('✨', '¡Feliz Cumpleaños, Jimena!');
+
+            vinylStage.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                vinylStage.classList.add('hidden');
+                letterStage.classList.remove('hidden');
+                letterStage.classList.add('reveal-card');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 350);
+        }
+
+        function backToVinyl() {
+            const vinylStage = document.getElementById('vinyl-stage');
+            const letterStage = document.getElementById('letter-stage');
+
+            letterStage.classList.add('hidden');
+            letterStage.classList.remove('reveal-card');
+            vinylStage.classList.remove('hidden', 'opacity-0', 'scale-95');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function makeAWish() {
+            launchWishSparkles();
+            showToast('🎂', '¡Consagra tu corazón y disfruta tu pastel, Jimena!');
+        }
+
+        /* =====================================================================
+           4. INICIALIZACIÓN
+           ===================================================================== */
+        window.addEventListener('resize', () => {
+            resizeCanvases();
+            initSkyElements();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            resizeCanvases();
+            initSkyElements();
+            animateNightSky();
+        });
+    </script>
+</body>
+</html>
